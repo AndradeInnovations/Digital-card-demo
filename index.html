@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Card Demo</title>
+<style>
+body {
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 35px 20px;
+}
+.card {
+  max-width: 380px;
+  margin: auto;
+  background: #202228;
+  padding: 30px;
+  border-radius: 24px;
+}
+.avatar {
+  background: #7455db;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  margin: auto;
+  line-height: 90px;
+  font-size: 30px;
+}
+button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 12px 0;
+  border: none;
+  border-radius: 12px;
+  background: #7455db;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+p { color: #bfc0c7; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="avatar">JD</div>
+  <h1>Jamie Demo</h1>
+  <p>Digital Business Card</p>
+  <p>Connect. Share. Stay in touch.</p>
+  <button onclick="saveContact()">Save Contact</button>
+  <button onclick="shareCard()">Share My Card</button>
+  <p id="status"></p>
+  <p>Prototype • Version 0.1</p>
+</div>
+<script>
+function saveContact() {
+  const contact = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Jamie Demo\r\nN:Demo;Jamie;;;\r\nEND:VCARD\r\n";
+  const file = new Blob([contact], {type:"text/vcard"});
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "contact.vcf";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function shareCard() {
+  try {
+    if (navigator.share) {
+      await navigator.share({url: location.href});
+    } else {
+      await navigator.clipboard.writeText(location.href);
+      document.getElementById("status").textContent = "Link copied!";
+    }
+  } catch (error) {
+    document.getElementById("status").textContent = "Sharing canceled or unavailable.";
+  }
+}
+</script>
+</body>
+</html>
