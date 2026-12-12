@@ -1,17 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digital Card Demo</title>
+<title>Jamie Demo | Digital Card</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <style>
 * { box-sizing: border-box; }
 body {
-  margin: 0;
   background: #101114;
   color: white;
   font-family: Arial, sans-serif;
-  padding: 24px 16px;
+  margin: 0;
+  padding: 30px 16px;
 }
 .card {
   max-width: 420px;
@@ -19,218 +21,325 @@ body {
   background: #202228;
   padding: 25px;
   border-radius: 24px;
-  text-align: center;
 }
+.header { text-align: center; }
 .avatar {
-  background: #7455db;
+  background: #7955db;
   width: 85px;
   height: 85px;
   border-radius: 50%;
-  margin: auto;
   display: grid;
   place-items: center;
   font-size: 30px;
   font-weight: bold;
+  margin: auto;
 }
 h1 { margin-bottom: 8px; }
-p { color: #c5c5d0; }
-h2 {
-  font-size: 17px;
-  margin-top: 28px;
-  text-align: left;
+.subtitle { color: #d0d0d8; }
+.details {
+  background: #292b33;
+  padding: 16px;
+  border-radius: 14px;
+  margin: 22px 0;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
+a { color: #c5b5ff; }
 button {
   display: block;
   width: 100%;
   padding: 15px;
-  margin: 9px 0;
-  border: 0;
-  border-radius: 12px;
-  background: #343640;
+  margin: 10px 0;
+  background: #41434e;
   color: white;
+  border: none;
+  border-radius: 12px;
   font-size: 15px;
-  text-align: left;
+  font-weight: bold;
   cursor: pointer;
+  text-align: left;
 }
 .primary {
-  background: #7455db;
+  background: #7955db;
   text-align: center;
-  font-weight: bold;
 }
 footer {
-  color: #b5b5c0;
+  text-align: center;
+  color: #b5b5bf;
   font-size: 12px;
-  margin-top: 25px;
+  margin-top: 22px;
+  line-height: 1.7;
 }
-#status { font-size: 13px; }
+#status {
+  color: #d3c5ff;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#imagePreview img {
+  width: 100%;
+  border-radius: 10px;
+}
 </style>
 </head>
 <body>
+
 <main class="card">
-  <div class="avatar">JD</div>
-  <h1>Jamie Demo</h1>
-  <p>Business Owner | Entrepreneur</p>
-  <p>Connect. Share. Stay in touch.</p>
+  <div class="header">
+    <div class="avatar">JD</div>
+    <h1>Jamie Demo</h1>
+    <p class="subtitle">Business Owner</p>
+    <p>Example Company</p>
+    <p class="subtitle">Connect. Share. Stay in touch.</p>
+  </div>
 
-  <button class="primary" onclick="shareCard()">
-    Share Digital Card
-  </button>
+  <div class="details">
+    <div>Phone: <a href="tel:+14055550100">(405) 555-0100</a></div>
+    <div>Email: <a href="mailto:jamie@example.com">jamie@example.com</a></div>
+    <div>Website: <a href="https://example.com">example.com</a></div>
+    <div>Location: Oklahoma City, OK</div>
+  </div>
 
-  <h2>Keep this card</h2>
+  <button class="primary" onclick="shareCard()">Share Digital Card</button>
 
-  <button onclick="emailCard()">
-    Email to myself
-  </button>
-  <button onclick="textCard()">
-    Text to myself
-  </button>
-  <button onclick="saveImage()">
-    Save card image
-  </button>
-  <button onclick="saveContact()">
-    Save to contacts
-  </button>
-  <button onclick="bookmarkCard()">
-    Bookmark digital card
-  </button>
-  <button onclick="copyCard()">
-    Copy card link
-  </button>
+  <h3>Keep this card</h3>
 
-  <p id="status" role="status"></p>
+  <button onclick="emailCard()">Email to myself</button>
+  <button onclick="textCard()">Text to myself</button>
+  <button onclick="saveImage()">Save card image</button>
+  <button onclick="saveContact()">Save to contacts</button>
+  <button onclick="bookmarkCard()">Bookmark digital card</button>
+  <button onclick="copyLink()">Copy card link</button>
+
+  <div id="status" role="status"></div>
+  <div id="imagePreview"></div>
 
   <footer>
-    No app or account required.<br><br>
-    Prototype 0.2
+    No recipient app or account required.<br>
+    Prototype 0.3<br>
+    Fictional information for testing.
   </footer>
 </main>
 
 <script>
-const url = location.href.split('#')[0];
+const cardURL = location.origin + location.pathname;
+
+const profile = {
+  name: "Jamie Demo",
+  first: "Jamie",
+  last: "Demo",
+  company: "Example Company",
+  title: "Business Owner",
+  phone: "+14055550100",
+  displayPhone: "(405) 555-0100",
+  email: "jamie@example.com",
+  website: "https://example.com",
+  location: "Oklahoma City, OK"
+};
 
 function status(message) {
-  document.getElementById('status').textContent = message;
+  document.getElementById("status").textContent = message;
 }
 
 async function shareCard() {
-  if (navigator.share) {
-    try {
+  try {
+    if (navigator.share) {
       await navigator.share({
-        title: 'Jamie Demo',
-        text: 'Here is my digital business card.',
-        url: url
+        title: profile.name + " | Digital Card",
+        url: cardURL
       });
-    } catch (e) {
-      if (e.name !== 'AbortError') copyCard();
+    } else {
+      await copyLink();
     }
-  } else {
-    copyCard();
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      status("Sharing unavailable. Try Copy card link.");
+    }
   }
 }
 
+function cardMessage() {
+  return [
+    profile.name,
+    profile.title,
+    profile.company,
+    profile.displayPhone,
+    profile.email,
+    profile.website,
+    profile.location,
+    "",
+    "Digital business card:",
+    cardURL
+  ].join("\n");
+}
+
 function emailCard() {
-  location.href = 'mailto:?subject=' +
-    encodeURIComponent('Jamie Demo - Digital Card') +
-    '&body=' + encodeURIComponent(url);
+  location.href =
+    "mailto:?subject=" +
+    encodeURIComponent(profile.name + " - Business Card") +
+    "&body=" + encodeURIComponent(cardMessage());
 }
 
 function textCard() {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  location.href = 'sms:' +
-    (ios ? '&' : '?') +
-    'body=' + encodeURIComponent(url);
+  const isiOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  location.href = "sms:" +
+    (isiOS ? "&" : "?") +
+    "body=" + encodeURIComponent(cardMessage());
 }
 
-async function copyCard() {
+async function copyLink() {
   try {
-    await navigator.clipboard.writeText(url);
-    status('Card link copied!');
+    await navigator.clipboard.writeText(cardURL);
+    status("Digital card link copied!");
   } catch {
-    prompt('Copy this card link:', url);
+    status("Copy this link: " + cardURL);
   }
 }
 
 function bookmarkCard() {
-  status('Open your browser menu and select Add Bookmark or Add to Favorites.');
+  status(
+    "Open your browser's Share or menu button. " +
+    "Select Add Bookmark or Add to Favorites. " +
+    "You can reopen this card anytime from your bookmarks."
+  );
 }
 
-function saveContact() {
-  const vcard = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    'N:Demo;Jamie;;;',
-    'FN:Jamie Demo',
-    'TITLE:Business Owner',
-    'URL:' + url,
-    'END:VCARD'
-  ].join('\r\n');
-
-  const blob = new Blob([vcard], {
-    type: 'text/vcard;charset=utf-8'
-  });
-  download(blob, 'Jamie-Demo.vcf');
-}
-
-function download(blob, filename) {
-  const link = document.createElement('a');
-  const objectURL = URL.createObjectURL(blob);
-  link.href = objectURL;
+function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
   link.download = filename;
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(objectURL), 30000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function saveImage() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 720;
-  const ctx = canvas.getContext('2d');
+function saveContact() {
+  const vcard = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "N:Demo;Jamie;;;",
+    "FN:" + profile.name,
+    "ORG:" + profile.company,
+    "TITLE:" + profile.title,
+    "TEL;TYPE=WORK,VOICE:" + profile.phone,
+    "EMAIL;TYPE=INTERNET,WORK:" + profile.email,
+    "ADR;TYPE=WORK:;;;Oklahoma City;OK;;USA",
+    "URL:" + profile.website,
+    "NOTE:Digital business card: " + cardURL,
+    "END:VCARD"
+  ].join("\r\n") + "\r\n";
 
-  ctx.fillStyle = '#202228';
-  ctx.fillRect(0, 0, 1080, 720);
+  const blob = new Blob([vcard], {
+    type: "text/vcard;charset=utf-8"
+  });
 
-  ctx.fillStyle = '#7455db';
-  ctx.beginPath();
-  ctx.arc(540, 165, 90, 0, Math.PI * 2);
-  ctx.fill();
+  downloadFile(blob, "Jamie-Demo.vcf");
+}
 
-  ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 60px Arial';
-  ctx.fillText('JD', 540, 185);
+async function saveImage() {
+  status("Creating your business card image...");
 
-  ctx.font = 'bold 65px Arial';
-  ctx.fillText('Jamie Demo', 540, 340);
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 720;
+    const ctx = canvas.getContext("2d");
 
-  ctx.font = '32px Arial';
-  ctx.fillText('Business Owner | Entrepreneur', 540, 405);
+    ctx.fillStyle = "#202228";
+    ctx.fillRect(0, 0, 1200, 720);
 
-  ctx.font = '28px Arial';
-  ctx.fillText('Connect. Share. Stay in touch.', 540, 480);
+    ctx.fillStyle = "#7955db";
+    ctx.fillRect(0, 0, 1200, 18);
 
-  ctx.font = '22px Arial';
-  ctx.fillText(url, 540, 590, 980);
+    ctx.beginPath();
+    ctx.arc(115, 125, 62, 0, Math.PI * 2);
+    ctx.fill();
 
-  canvas.toBlob(async function(blob) {
-    if (!blob) return;
-    const file = new File([blob], 'Jamie-Demo.png', {
-      type: 'image/png'
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 45px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("JD", 115, 141);
+
+    ctx.textAlign = "left";
+    ctx.font = "bold 55px Arial";
+    ctx.fillText(profile.name, 205, 110);
+
+    ctx.font = "30px Arial";
+    ctx.fillStyle = "#d0d0d8";
+    ctx.fillText(profile.title, 205, 155);
+    ctx.fillText(profile.company, 205, 195);
+
+    ctx.fillStyle = "#7955db";
+    ctx.fillRect(55, 240, 1090, 3);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "30px Arial";
+    ctx.fillText("PHONE", 55, 300);
+    ctx.fillText(profile.displayPhone, 55, 340);
+
+    ctx.fillText("EMAIL", 55, 400);
+    ctx.fillText(profile.email, 55, 440);
+
+    ctx.fillText("WEBSITE", 55, 500);
+    ctx.fillText("example.com", 55, 540);
+
+    ctx.fillStyle = "#d0d0d8";
+    ctx.font = "26px Arial";
+    ctx.fillText(profile.location, 55, 610);
+
+    if (typeof QRCode === "undefined") {
+      throw new Error("QR library unavailable");
+    }
+
+    const qrCanvas = document.createElement("canvas");
+
+    await QRCode.toCanvas(qrCanvas, cardURL, {
+      width: 330,
+      margin: 4,
+      errorCorrectionLevel: "M"
+    });
+
+    ctx.drawImage(qrCanvas, 800, 275, 330, 330);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "24px Arial";
+    ctx.fillText("Scan to connect", 965, 650);
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/png")
+    );
+
+    if (!blob) throw new Error("Image unavailable");
+
+    const file = new File([blob], "Jamie-Demo.png", {
+      type: "image/png"
     });
 
     if (navigator.canShare &&
         navigator.canShare({files: [file]})) {
       try {
         await navigator.share({files: [file]});
-        return;
-      } catch (e) {
-        if (e.name === 'AbortError') return;
+        status("Choose Save Image to keep the card in Photos.");
+      } catch (error) {
+        if (error.name === "AbortError") {
+          status("Image sharing canceled.");
+          return;
+        }
+        downloadFile(blob, "Jamie-Demo.png");
+        status("Card image downloaded.");
       }
+    } else {
+      downloadFile(blob, "Jamie-Demo.png");
+      status("Card image downloaded.");
     }
-    download(blob, 'Jamie-Demo.png');
-    status('Image downloaded. You can save it to Photos from your phone.');
-  }, 'image/png');
+  } catch (error) {
+    status(
+      "Unable to create the QR card image. " +
+      "Check your internet connection and try again."
+    );
+  }
 }
 </script>
 </body>
