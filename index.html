@@ -4,27 +4,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jamie Demo | Digital Card</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BOOP">
+<meta name="theme-color" content="#101114">
+<title>BOOP | Digital Business Card</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
+:root {
+  --accent: #7955db;
+}
 * { box-sizing: border-box; }
 body {
   background: #101114;
   color: white;
   font-family: Arial, sans-serif;
   margin: 0;
-  padding: 30px 16px;
+  padding: 24px 16px;
 }
 .card {
-  max-width: 420px;
+  max-width: 460px;
   margin: auto;
   background: #202228;
-  padding: 25px;
+  padding: 24px;
   border-radius: 24px;
 }
-.header { text-align: center; }
+.brand {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  color: #bba7ff;
+}
+.header {
+  text-align: center;
+  margin-top: 25px;
+}
 .avatar {
-  background: #7955db;
+  background: var(--accent);
   width: 85px;
   height: 85px;
   border-radius: 50%;
@@ -34,7 +52,10 @@ body {
   font-weight: bold;
   margin: auto;
 }
-h1 { margin-bottom: 8px; }
+h1 {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
 .subtitle { color: #d0d0d8; }
 .details {
   background: #292b33;
@@ -57,11 +78,14 @@ button {
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
 }
 .primary {
-  background: #7955db;
-  text-align: center;
+  background: var(--accent);
+}
+.secondary {
+  background: transparent;
+  border: 1px solid #777;
 }
 footer {
   text-align: center;
@@ -74,10 +98,52 @@ footer {
   color: #d3c5ff;
   font-size: 14px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 #imagePreview img {
   width: 100%;
   border-radius: 10px;
+}
+.promo {
+  margin-top: 28px;
+  border-top: 1px solid #484850;
+  padding-top: 24px;
+  text-align: center;
+}
+.editor {
+  background: #292b33;
+  padding: 18px;
+  border-radius: 16px;
+  margin-top: 20px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  margin-top: 14px;
+  color: #d0d0d8;
+}
+input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #555;
+  border-radius: 9px;
+  background: #17181c;
+  color: white;
+  font-size: 16px;
+}
+input[type="color"] {
+  height: 48px;
+  padding: 4px;
+}
+.small {
+  font-size: 12px;
+  color: #b5b5bf;
+  line-height: 1.6;
+}
+[hidden] {
+  display: none !important;
 }
 </style>
 </head>
@@ -86,70 +152,323 @@ footer {
 
 <main class="card">
 
+  <div class="brand">boop.</div>
+
   <div class="header">
-    <div class="avatar">JD</div>
-    <h1>Jamie Demo</h1>
-    <p class="subtitle">Business Owner</p>
-    <p>Example Company</p>
+    <div class="avatar" id="avatar">JD</div>
+    <h1 id="name"></h1>
+    <p class="subtitle" id="title"></p>
+    <p id="company"></p>
     <p class="subtitle">Connect. Share. Stay in touch.</p>
   </div>
 
   <div class="details">
-    <div>Phone: <a href="tel:+14055550100">(405) 555-0100</a></div>
-    <div>Email: <a href="mailto:jamie@example.com">jamie@example.com</a></div>
-    <div>Website: <a href="https://example.com">example.com</a></div>
-    <div>Location: Oklahoma City, OK</div>
+    <div>Phone: <a id="phone"></a></div>
+    <div>Email: <a id="email"></a></div>
+    <div>Website: <a id="website"></a></div>
+    <div>Location: <span id="location"></span></div>
   </div>
 
-  <button class="primary" onclick="shareCard()">Share Digital Card</button>
+  <button class="primary" onclick="shareCard()">
+    Share Digital Card
+  </button>
 
   <h3>Keep this card</h3>
 
+  <button onclick="saveContact()">Save to contacts</button>
   <button onclick="emailCard()">Email to myself</button>
   <button onclick="textCard()">Text to myself</button>
   <button onclick="saveImage()">Save card image</button>
-  <button onclick="saveContact()">Save to contacts</button>
   <button onclick="bookmarkCard()">Bookmark digital card</button>
   <button onclick="copyLink()">Copy card link</button>
 
   <div id="status" role="status"></div>
   <div id="imagePreview"></div>
 
+  <section class="promo">
+
+    <p class="small">POWERED BY</p>
+    <div class="brand">boop.</div>
+
+    <h3>Your connections. Simplified.</h3>
+
+    <p class="subtitle">
+      Create your own digital business card
+      and share it in seconds.
+    </p>
+
+    <button class="primary" onclick="openEditor()">
+      Create My Free Digital Card
+    </button>
+
+    <button class="secondary" onclick="openCollection()">
+      My BOOP Connections
+    </button>
+
+    <p class="small">
+      Free to receive. Free to connect. Premium to grow.
+    </p>
+
+  </section>
+
+  <section id="editor" class="editor" hidden>
+
+    <h2>Create your BOOP card</h2>
+
+    <p class="small">
+      Prototype preview. Use fictional information
+      while testing. Your information will be
+      included in the shareable link.
+    </p>
+
+    <form id="cardForm">
+
+      <label>Full name
+        <input id="editName" required maxlength="60">
+      </label>
+
+      <label>Job title
+        <input id="editTitle" maxlength="60">
+      </label>
+
+      <label>Business or company
+        <input id="editCompany" maxlength="60">
+      </label>
+
+      <label>Phone number
+        <input id="editPhone" type="tel" maxlength="30">
+      </label>
+
+      <label>Email address
+        <input id="editEmail" type="email" maxlength="80">
+      </label>
+
+      <label>Website
+        <input id="editWebsite" placeholder="https://example.com" maxlength="120">
+      </label>
+
+      <label>Location
+        <input id="editLocation" maxlength="60">
+      </label>
+
+      <label>Choose your card color
+        <input id="editColor" type="color" value="#7955db">
+      </label>
+
+      <button class="primary" type="submit">
+        Create & Preview My Card
+      </button>
+
+      <button type="button" onclick="closeEditor()">
+        Cancel
+      </button>
+
+    </form>
+
+  </section>
+
   <footer>
     No recipient app or account required.<br>
-    Prototype 0.4<br>
-    Fictional information for testing.
+    Powered by BOOP<br>
+    Prototype 0.5 — Testing version
   </footer>
 
 </main>
 
+<div id="qrTemp" hidden></div>
+
 <script>
 
-const cardURL = "https://andradeinnovations.github.io/Digital-card-demo/";
+const baseURL =
+  "https://andradeinnovations.github.io/Digital-card-demo/";
 
-const profile = {
+const demo = {
   name: "Jamie Demo",
-  first: "Jamie",
-  last: "Demo",
-  company: "Example Company",
   title: "Business Owner",
-  phone: "+14055550100",
-  displayPhone: "(405) 555-0100",
+  company: "Example Company",
+  phone: "(405) 555-0100",
   email: "jamie@example.com",
   website: "https://example.com",
-  location: "Oklahoma City, OK"
+  location: "Oklahoma City, OK",
+  color: "#7955db"
 };
 
+const fields = [
+  "name", "title", "company", "phone",
+  "email", "website", "location", "color"
+];
+
+const limits = {
+  name: 60, title: 60, company: 60,
+  phone: 30, email: 80, website: 120,
+  location: 60, color: 7
+};
+
+const $ = id => document.getElementById(id);
+
+let profile = {...demo};
+
+function cleanProfile(data) {
+  const result = {};
+
+  fields.forEach(key => {
+    result[key] = typeof data[key] === "string"
+      ? data[key].replace(/[\r\n]/g, " ").trim().slice(0, limits[key])
+      : "";
+  });
+
+  if (!result.name) result.name = "BOOP Member";
+
+  if (!/^#[0-9a-f]{6}$/i.test(result.color)) {
+    result.color = "#7955db";
+  }
+
+  if (result.website) {
+    try {
+      let site = result.website;
+
+      if (!/^https?:\/\//i.test(site)) {
+        site = "https://" + site;
+      }
+
+      const url = new URL(site);
+
+      result.website =
+        ["http:", "https:"].includes(url.protocol)
+        ? url.href : "";
+    } catch {
+      result.website = "";
+    }
+  }
+
+  return result;
+}
+
+function loadProfile() {
+  try {
+    if (location.hash.startsWith("#card=")) {
+      const data = JSON.parse(
+        decodeURIComponent(location.hash.slice(6))
+      );
+      profile = cleanProfile(data);
+    }
+  } catch {
+    profile = {...demo};
+    status("Invalid card link. Showing demo card.");
+  }
+}
+
+function cardURL() {
+  if (fields.every(key => profile[key] === demo[key])) {
+    return baseURL;
+  }
+
+  return baseURL + "#card=" +
+    encodeURIComponent(JSON.stringify(profile));
+}
+
+function initials() {
+  return profile.name.trim().split(/\s+/)
+    .slice(0, 2)
+    .map(word => word.charAt(0).toUpperCase())
+    .join("");
+}
+
+function renderCard() {
+  document.documentElement.style.setProperty(
+    "--accent", profile.color
+  );
+
+  $("avatar").textContent = initials();
+  $("name").textContent = profile.name;
+  $("title").textContent = profile.title;
+  $("company").textContent = profile.company;
+
+  $("phone").textContent = profile.phone || "Not provided";
+  $("phone").href = "tel:" +
+    profile.phone.replace(/[^\d+]/g, "");
+
+  $("email").textContent = profile.email || "Not provided";
+  $("email").href = "mailto:" +
+    encodeURIComponent(profile.email);
+
+  $("website").textContent = profile.website
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "") || "Not provided";
+
+  if (profile.website) {
+    $("website").href = profile.website;
+    $("website").target = "_blank";
+    $("website").rel = "noopener noreferrer";
+  } else {
+    $("website").removeAttribute("href");
+  }
+
+  $("location").textContent = profile.location || "Not provided";
+
+  document.title = profile.name + " | BOOP";
+
+  $("imagePreview").replaceChildren();
+}
+
 function status(message) {
-  document.getElementById("status").textContent = message;
+  $("status").textContent = message;
+}
+
+function openEditor() {
+  fields.forEach(key => {
+    const id = "edit" +
+      key.charAt(0).toUpperCase() + key.slice(1);
+    $(id).value = profile[key];
+  });
+
+  $("editor").hidden = false;
+  $("editor").scrollIntoView({behavior: "smooth"});
+}
+
+function closeEditor() {
+  $("editor").hidden = true;
+}
+
+$("cardForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const data = {};
+
+  fields.forEach(key => {
+    const id = "edit" +
+      key.charAt(0).toUpperCase() + key.slice(1);
+    data[key] = $(id).value;
+  });
+
+  profile = cleanProfile(data);
+
+  history.replaceState(null, "", cardURL());
+
+  renderCard();
+  closeEditor();
+
+  status("Your personalized BOOP card is ready to share!");
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+function openCollection() {
+  status(
+    "BOOP Connections is coming soon! " +
+    "Free accounts and organized collections " +
+    "will be available in a future prototype."
+  );
+
+  $("status").scrollIntoView({behavior: "smooth"});
 }
 
 async function shareCard() {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: profile.name + " | Digital Card",
-        url: cardURL
+        title: profile.name + " | BOOP",
+        url: cardURL()
       });
     } else {
       await copyLink();
@@ -166,13 +485,19 @@ function cardMessage() {
     profile.name,
     profile.title,
     profile.company,
-    profile.displayPhone,
+    profile.phone,
     profile.email,
     profile.website,
     profile.location,
     "",
-    "Digital business card:",
-    cardURL
+    "View my digital business card:",
+    cardURL(),
+    "",
+    "Shared via BOOP.",
+    "Create your own free digital business card:",
+    baseURL,
+    "",
+    "Free to receive. Free to connect. Premium to grow."
   ].join("\n");
 }
 
@@ -185,6 +510,7 @@ function emailCard() {
 
 function textCard() {
   const isiOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
   location.href = "sms:" +
     (isiOS ? "&" : "?") +
     "body=" + encodeURIComponent(cardMessage());
@@ -192,10 +518,10 @@ function textCard() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(cardURL);
-    status("Digital card link copied!");
+    await navigator.clipboard.writeText(cardURL());
+    status("Your BOOP card link has been copied!");
   } catch {
-    status("Copy this link: " + cardURL);
+    status("Copy this link: " + cardURL());
   }
 }
 
@@ -203,34 +529,55 @@ function bookmarkCard() {
   status(
     "Open your browser's Share or menu button. " +
     "Select Add Bookmark or Add to Favorites. " +
-    "You can reopen this card anytime from your bookmarks."
+    "You can reopen this personalized card anytime."
   );
 }
 
 function downloadFile(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
+
   link.href = url;
   link.download = filename;
+
   document.body.appendChild(link);
   link.click();
   link.remove();
+
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+function safeFilename() {
+  return profile.name
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "BOOP";
+}
+
+function vc(value) {
+  return String(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
+}
+
 function saveContact() {
+  const names = profile.name.trim().split(/\s+/);
+  const first = names.shift() || "";
+  const last = names.join(" ");
+
   const vcard = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    "N:Demo;Jamie;;;",
-    "FN:" + profile.name,
-    "ORG:" + profile.company,
-    "TITLE:" + profile.title,
-    "TEL;TYPE=WORK,VOICE:" + profile.phone,
-    "EMAIL;TYPE=INTERNET,WORK:" + profile.email,
-    "ADR;TYPE=WORK:;;;Oklahoma City;OK;;USA",
-    "URL:" + profile.website,
-    "NOTE:Digital business card: " + cardURL,
+    "N:" + vc(last) + ";" + vc(first) + ";;;",
+    "FN:" + vc(profile.name),
+    "ORG:" + vc(profile.company),
+    "TITLE:" + vc(profile.title),
+    "TEL;TYPE=WORK,VOICE:" + vc(profile.phone),
+    "EMAIL;TYPE=INTERNET,WORK:" + vc(profile.email),
+    "ADR;TYPE=WORK:;;" + vc(profile.location) + ";;;;",
+    "URL:" + vc(profile.website),
+    "NOTE:" + vc("Shared via BOOP. Digital card: " + cardURL()),
     "END:VCARD"
   ].join("\r\n") + "\r\n";
 
@@ -238,96 +585,80 @@ function saveContact() {
     type: "text/vcard;charset=utf-8"
   });
 
-  downloadFile(blob, "Jamie-Demo.vcf");
+  downloadFile(blob, safeFilename() + ".vcf");
 }
 
-/* Embedded QR code for Jamie Demo.
-   No external QR service required. */
+function drawQR(ctx, x, y, size) {
 
-const qrRows = [
-"00000000000000000000000000000000000000000",
-"00000000000000000000000000000000000000000",
-"00000000000000000000000000000000000000000",
-"00000000000000000000000000000000000000000",
-"00001111111001100010110110010011111110000",
-"00001000001000110001100011100010000010000",
-"00001011101011000011000001101010111010000",
-"00001011101011100000010000101010111010000",
-"00001011101011011011101111011010111010000",
-"00001000001011011010000011101010000010000",
-"00001111111010101010101010101011111110000",
-"00000000000010101000101011000000000000000",
-"00001011111000100110010000111011111000000",
-"00001111100011100100111111010011011010000",
-"00000010111101010111110000001010101000000",
-"00001111110101111100100111111100111010000",
-"00001100111101011011111000101101110000000",
-"00000101000100111101011111010010010110000",
-"00001000011001111101101001100111000100000",
-"00000011110010100101000011101110011000000",
-"00001001111100011011010010100101100010000",
-"00000110100110110100111111010011011010000",
-"00000101011100001111010011001101101100000",
-"00000100110010001000100111100111111100000",
-"00001001111011110000001100101101010100000",
-"00001111010000011101111110110010000010000",
-"00001001111001111010010011001000111100000",
-"00001001100101101010100011100100111110000",
-"00001000001111001110010100101111100100000",
-"00000000000010101000011111001000101110000",
-"00001111111001011011110000011010101100000",
-"00001000001011001100011111011000111000000",
-"00001011101011101011100100101111110010000",
-"00001011101010101111011100000100110110000",
-"00001011101011000101110000110011010000000",
-"00001000001000111101001011010010101000000",
-"00001111111010101101110000111101000100000",
-"00000000000000000000000000000000000000000",
-"00000000000000000000000000000000000000000",
-"00000000000000000000000000000000000000000",
-"00000000000000000000000000000000000000000"
-];
+  if (typeof QRCode === "undefined") {
+    throw new Error("QR library unavailable");
+  }
 
-function drawQR(ctx, x, y) {
-  const cell = 8;
-  const size = qrRows.length * cell;
+  const holder = $("qrTemp");
+  holder.replaceChildren();
+
+  new QRCode(holder, {
+    text: cardURL(),
+    width: 512,
+    height: 512,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.L
+  });
+
+  const qrCanvas = holder.querySelector("canvas");
+
+  if (!qrCanvas) {
+    throw new Error("QR canvas unavailable");
+  }
 
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(x, y, size, size);
 
-  ctx.fillStyle = "#000000";
+  const margin = 32;
 
-  qrRows.forEach((row, rowIndex) => {
-    [...row].forEach((bit, colIndex) => {
-      if (bit === "1") {
-        ctx.fillRect(
-          x + colIndex * cell,
-          y + rowIndex * cell,
-          cell,
-          cell
-        );
-      }
-    });
-  });
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.drawImage(
+    qrCanvas,
+    x + margin,
+    y + margin,
+    size - margin * 2,
+    size - margin * 2
+  );
+
+  holder.replaceChildren();
+}
+
+function fitText(ctx, text, x, y, maxWidth, fontSize, bold) {
+  let size = fontSize;
+
+  do {
+    ctx.font = (bold ? "bold " : "") + size + "px Arial";
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size--;
+  } while (size > 12);
+
+  ctx.fillText(text, x, y, maxWidth);
 }
 
 async function saveImage() {
 
-  status("Creating your business card image...");
+  status("Creating your personalized BOOP card image...");
 
   try {
 
     const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 720;
+    canvas.width = 1400;
+    canvas.height = 850;
 
     const ctx = canvas.getContext("2d");
 
     ctx.fillStyle = "#202228";
-    ctx.fillRect(0, 0, 1200, 720);
+    ctx.fillRect(0, 0, 1400, 850);
 
-    ctx.fillStyle = "#7955db";
-    ctx.fillRect(0, 0, 1200, 18);
+    ctx.fillStyle = profile.color;
+    ctx.fillRect(0, 0, 1400, 18);
 
     ctx.beginPath();
     ctx.arc(115, 125, 62, 0, Math.PI * 2);
@@ -336,101 +667,130 @@ async function saveImage() {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 45px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("JD", 115, 141);
+    ctx.fillText(initials(), 115, 141);
 
     ctx.textAlign = "left";
-    ctx.font = "bold 55px Arial";
-    ctx.fillText(profile.name, 205, 110);
 
-    ctx.font = "30px Arial";
-    ctx.fillStyle = "#d0d0d8";
-    ctx.fillText(profile.title, 205, 155);
-    ctx.fillText(profile.company, 205, 195);
-
-    ctx.fillStyle = "#7955db";
-    ctx.fillRect(55, 240, 1090, 3);
-
-    ctx.font = "bold 22px Arial";
-    ctx.fillStyle = "#bba7ff";
-    ctx.fillText("PHONE", 55, 295);
-    ctx.fillText("EMAIL", 55, 395);
-    ctx.fillText("WEBSITE", 55, 495);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "34px Arial";
-    ctx.fillText(profile.displayPhone, 55, 340);
-    ctx.fillText(profile.email, 55, 440);
-    ctx.fillText("example.com", 55, 540);
+    fitText(ctx, profile.name, 205, 110, 1120, 55, true);
 
     ctx.fillStyle = "#d0d0d8";
-    ctx.font = "26px Arial";
-    ctx.fillText(profile.location, 55, 610);
 
-    drawQR(ctx, 800, 275);
+    fitText(ctx, profile.title, 205, 155, 1120, 30, false);
+    fitText(ctx, profile.company, 205, 195, 1120, 30, false);
+
+    ctx.fillStyle = profile.color;
+    ctx.fillRect(55, 240, 1290, 3);
+
+    const details = [
+      ["PHONE", profile.phone],
+      ["EMAIL", profile.email],
+      ["WEBSITE", profile.website.replace(/^https?:\/\//, "")],
+      ["LOCATION", profile.location]
+    ];
+
+    details.forEach((item, i) => {
+      const y = 290 + i * 100;
+
+      ctx.fillStyle = "#bba7ff";
+      ctx.font = "bold 22px Arial";
+      ctx.fillText(item[0], 55, y);
+
+      ctx.fillStyle = "#ffffff";
+      fitText(ctx, item[1], 55, y + 45, 710, 34, false);
+    });
+
+    drawQR(ctx, 820, 275, 500);
 
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.font = "24px Arial";
-    ctx.fillText("Scan to connect", 964, 650);
+    ctx.fillText("Scan to connect", 1070, 810);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#bba7ff";
+    ctx.font = "bold 36px Arial";
+    ctx.fillText("boop.", 55, 770);
+
+    ctx.fillStyle = "#d0d0d8";
+    ctx.font = "19px Arial";
+    ctx.fillText(
+      "Scan to view this card or create your own.",
+      55, 805
+    );
 
     const blob = await new Promise(resolve =>
       canvas.toBlob(resolve, "image/png")
     );
 
-    if (!blob) {
-      throw new Error("Image unavailable");
-    }
+    if (!blob) throw new Error("Image unavailable");
 
-    const preview = document.getElementById("imagePreview");
+    const preview = $("imagePreview");
     preview.replaceChildren();
 
     const image = document.createElement("img");
     image.src = canvas.toDataURL("image/png");
-    image.alt = "Jamie Demo business card with QR code";
+    image.alt = profile.name + " BOOP business card";
 
     preview.appendChild(image);
 
-    const file = new File([blob], "Jamie-Demo.png", {
-      type: "image/png"
-    });
+    const file = new File(
+      [blob],
+      safeFilename() + "-BOOP.png",
+      {type: "image/png"}
+    );
 
     const saveButton = document.createElement("button");
+
     saveButton.className = "primary";
     saveButton.textContent = "Save or share image";
 
     saveButton.onclick = async function() {
+
       try {
-        if (navigator.canShare &&
-            navigator.canShare({files: [file]})) {
 
+        if (
+          navigator.canShare &&
+          navigator.canShare({files: [file]})
+        ) {
           await navigator.share({files: [file]});
-          status("Choose Save Image in the share menu to keep the card in Photos.");
-
+          status("Choose Save Image to keep your card in Photos.");
         } else {
-          downloadFile(blob, "Jamie-Demo.png");
+          downloadFile(blob, file.name);
           status("Card image downloaded.");
         }
+
       } catch (error) {
-        if (error.name === "AbortError") {
-          status("Image sharing canceled. You can try again.");
-        } else {
-          status("Press and hold the card image to save it, or download it.");
-          downloadFile(blob, "Jamie-Demo.png");
+
+        if (error.name !== "AbortError") {
+          downloadFile(blob, file.name);
         }
+
       }
     };
 
     preview.appendChild(saveButton);
 
-    status("Your card image is ready. Tap Save or share image below, or press and hold the image.");
+    status("Your BOOP card image is ready!");
 
   } catch (error) {
 
-    status("Unable to create the card image. Please try again.");
-    console.error(error);
+    status(
+      "Unable to generate the QR card image. " +
+      "Check your internet connection or try shorter card details."
+    );
 
+    console.error(error);
   }
 }
+
+loadProfile();
+renderCard();
+
+window.addEventListener("hashchange", () => {
+  profile = {...demo};
+  loadProfile();
+  renderCard();
+});
 
 </script>
 </body>
