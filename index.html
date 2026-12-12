@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jamie Demo | Digital Card</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+
 <style>
 * { box-sizing: border-box; }
 body {
@@ -81,9 +81,11 @@ footer {
 }
 </style>
 </head>
+
 <body>
 
 <main class="card">
+
   <div class="header">
     <div class="avatar">JD</div>
     <h1>Jamie Demo</h1>
@@ -115,13 +117,15 @@ footer {
 
   <footer>
     No recipient app or account required.<br>
-    Prototype 0.3<br>
+    Prototype 0.4<br>
     Fictional information for testing.
   </footer>
+
 </main>
 
 <script>
-const cardURL = location.origin + location.pathname;
+
+const cardURL = "https://andradeinnovations.github.io/Digital-card-demo/";
 
 const profile = {
   name: "Jamie Demo",
@@ -237,13 +241,86 @@ function saveContact() {
   downloadFile(blob, "Jamie-Demo.vcf");
 }
 
+/* Embedded QR code for Jamie Demo.
+   No external QR service required. */
+
+const qrRows = [
+"00000000000000000000000000000000000000000",
+"00000000000000000000000000000000000000000",
+"00000000000000000000000000000000000000000",
+"00000000000000000000000000000000000000000",
+"00001111111001100010110110010011111110000",
+"00001000001000110001100011100010000010000",
+"00001011101011000011000001101010111010000",
+"00001011101011100000010000101010111010000",
+"00001011101011011011101111011010111010000",
+"00001000001011011010000011101010000010000",
+"00001111111010101010101010101011111110000",
+"00000000000010101000101011000000000000000",
+"00001011111000100110010000111011111000000",
+"00001111100011100100111111010011011010000",
+"00000010111101010111110000001010101000000",
+"00001111110101111100100111111100111010000",
+"00001100111101011011111000101101110000000",
+"00000101000100111101011111010010010110000",
+"00001000011001111101101001100111000100000",
+"00000011110010100101000011101110011000000",
+"00001001111100011011010010100101100010000",
+"00000110100110110100111111010011011010000",
+"00000101011100001111010011001101101100000",
+"00000100110010001000100111100111111100000",
+"00001001111011110000001100101101010100000",
+"00001111010000011101111110110010000010000",
+"00001001111001111010010011001000111100000",
+"00001001100101101010100011100100111110000",
+"00001000001111001110010100101111100100000",
+"00000000000010101000011111001000101110000",
+"00001111111001011011110000011010101100000",
+"00001000001011001100011111011000111000000",
+"00001011101011101011100100101111110010000",
+"00001011101010101111011100000100110110000",
+"00001011101011000101110000110011010000000",
+"00001000001000111101001011010010101000000",
+"00001111111010101101110000111101000100000",
+"00000000000000000000000000000000000000000",
+"00000000000000000000000000000000000000000",
+"00000000000000000000000000000000000000000",
+"00000000000000000000000000000000000000000"
+];
+
+function drawQR(ctx, x, y) {
+  const cell = 8;
+  const size = qrRows.length * cell;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x, y, size, size);
+
+  ctx.fillStyle = "#000000";
+
+  qrRows.forEach((row, rowIndex) => {
+    [...row].forEach((bit, colIndex) => {
+      if (bit === "1") {
+        ctx.fillRect(
+          x + colIndex * cell,
+          y + rowIndex * cell,
+          cell,
+          cell
+        );
+      }
+    });
+  });
+}
+
 async function saveImage() {
+
   status("Creating your business card image...");
 
   try {
+
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 720;
+
     const ctx = canvas.getContext("2d");
 
     ctx.fillStyle = "#202228";
@@ -273,74 +350,88 @@ async function saveImage() {
     ctx.fillStyle = "#7955db";
     ctx.fillRect(55, 240, 1090, 3);
 
+    ctx.font = "bold 22px Arial";
+    ctx.fillStyle = "#bba7ff";
+    ctx.fillText("PHONE", 55, 295);
+    ctx.fillText("EMAIL", 55, 395);
+    ctx.fillText("WEBSITE", 55, 495);
+
     ctx.fillStyle = "#ffffff";
-    ctx.font = "30px Arial";
-    ctx.fillText("PHONE", 55, 300);
+    ctx.font = "34px Arial";
     ctx.fillText(profile.displayPhone, 55, 340);
-
-    ctx.fillText("EMAIL", 55, 400);
     ctx.fillText(profile.email, 55, 440);
-
-    ctx.fillText("WEBSITE", 55, 500);
     ctx.fillText("example.com", 55, 540);
 
     ctx.fillStyle = "#d0d0d8";
     ctx.font = "26px Arial";
     ctx.fillText(profile.location, 55, 610);
 
-    if (typeof QRCode === "undefined") {
-      throw new Error("QR library unavailable");
-    }
-
-    const qrCanvas = document.createElement("canvas");
-
-    await QRCode.toCanvas(qrCanvas, cardURL, {
-      width: 330,
-      margin: 4,
-      errorCorrectionLevel: "M"
-    });
-
-    ctx.drawImage(qrCanvas, 800, 275, 330, 330);
+    drawQR(ctx, 800, 275);
 
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.font = "24px Arial";
-    ctx.fillText("Scan to connect", 965, 650);
+    ctx.fillText("Scan to connect", 964, 650);
 
     const blob = await new Promise(resolve =>
       canvas.toBlob(resolve, "image/png")
     );
 
-    if (!blob) throw new Error("Image unavailable");
+    if (!blob) {
+      throw new Error("Image unavailable");
+    }
+
+    const preview = document.getElementById("imagePreview");
+    preview.replaceChildren();
+
+    const image = document.createElement("img");
+    image.src = canvas.toDataURL("image/png");
+    image.alt = "Jamie Demo business card with QR code";
+
+    preview.appendChild(image);
 
     const file = new File([blob], "Jamie-Demo.png", {
       type: "image/png"
     });
 
-    if (navigator.canShare &&
-        navigator.canShare({files: [file]})) {
+    const saveButton = document.createElement("button");
+    saveButton.className = "primary";
+    saveButton.textContent = "Save or share image";
+
+    saveButton.onclick = async function() {
       try {
-        await navigator.share({files: [file]});
-        status("Choose Save Image to keep the card in Photos.");
+        if (navigator.canShare &&
+            navigator.canShare({files: [file]})) {
+
+          await navigator.share({files: [file]});
+          status("Choose Save Image in the share menu to keep the card in Photos.");
+
+        } else {
+          downloadFile(blob, "Jamie-Demo.png");
+          status("Card image downloaded.");
+        }
       } catch (error) {
         if (error.name === "AbortError") {
-          status("Image sharing canceled.");
-          return;
+          status("Image sharing canceled. You can try again.");
+        } else {
+          status("Press and hold the card image to save it, or download it.");
+          downloadFile(blob, "Jamie-Demo.png");
         }
-        downloadFile(blob, "Jamie-Demo.png");
-        status("Card image downloaded.");
       }
-    } else {
-      downloadFile(blob, "Jamie-Demo.png");
-      status("Card image downloaded.");
-    }
+    };
+
+    preview.appendChild(saveButton);
+
+    status("Your card image is ready. Tap Save or share image below, or press and hold the image.");
+
   } catch (error) {
-    status(
-      "Unable to create the QR card image. " +
-      "Check your internet connection and try again."
-    );
+
+    status("Unable to create the card image. Please try again.");
+    console.error(error);
+
   }
 }
+
 </script>
 </body>
 </html>
